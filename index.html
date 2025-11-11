@@ -5,32 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Visitor Counter</title>
 <style>
-  body {
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
     font-family: 'Courier New', monospace;
     background-color: #000;
     color: #00ffcc;
+  }
+
+  body {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    padding: 0 10px; /* small padding for narrow screens */
+    text-align: center;
+    padding: 0 10px;
     box-sizing: border-box;
   }
 
   h1 {
-    font-size: clamp(1.5rem, 6vw, 2rem); /* responsive font */
+    font-size: clamp(1.5rem, 6vw, 2rem);
     color: #fff;
     margin-bottom: 20px;
-    text-align: center;
   }
 
   #counter {
     font-size: clamp(2rem, 10vw, 3em);
     text-transform: uppercase;
     letter-spacing: 1px;
-    text-align: center;
     text-shadow:
       0 0 5px #00ffcc,
       0 0 10px #00ffcc,
@@ -49,7 +52,6 @@
       0 0 60px #00ffff;
   }
 
-  /* Slide-up and fade effect */
   body.swipe-up-fade {
     transition: transform 1s ease-in-out, opacity 1s ease-in-out;
     transform: translateY(-100vh);
@@ -63,14 +65,19 @@
 <div id="counter">Visitor Number 0</div>
 
 <script>
-  // Get visit count from localStorage
+  // Fix vertical centering for mobile
+  function setBodyHeight() {
+    document.body.style.minHeight = window.innerHeight + 'px';
+  }
+  window.addEventListener('resize', setBodyHeight);
+  setBodyHeight();
+
+  // Visitor count
   let count = parseInt(localStorage.getItem('visitCount')) || 0;
   count++;
   localStorage.setItem('visitCount', count);
 
   const counter = document.getElementById('counter');
-
-  // Animate number increase
   let displayed = 0;
   const duration = 1000;
   const stepTime = Math.abs(Math.floor(duration / count));
@@ -81,18 +88,15 @@
     if (displayed >= count) clearInterval(timer);
   }, stepTime);
 
-  // Glow effect
   setTimeout(() => {
     counter.classList.add('animate');
     setTimeout(() => counter.classList.remove('animate'), 800);
   }, 600);
 
-  // Slide up and fade out after 2 seconds
   setTimeout(() => {
     document.body.classList.add('swipe-up-fade');
   }, 2000);
 
-  // After fade, load MenuMYSG13.html
   setTimeout(() => {
     window.location.href = 'country_divert.html';
   }, 3000);
