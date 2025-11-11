@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Visitor Counter</title>
 <style>
   body {
@@ -13,25 +13,31 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 100vh;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0 10px; /* small padding for narrow screens */
+    box-sizing: border-box;
   }
 
   h1 {
-    font-size: 2em;
+    font-size: clamp(1.5rem, 6vw, 2rem); /* responsive font */
     color: #fff;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
+    text-align: center;
   }
 
   #counter {
-    font-size: 3em;
+    font-size: clamp(2rem, 10vw, 3em);
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
+    text-align: center;
     text-shadow:
       0 0 5px #00ffcc,
       0 0 10px #00ffcc,
       0 0 20px #00ffcc,
       0 0 40px #00ffcc;
     transition: transform 0.4s ease, text-shadow 0.4s ease;
+    word-break: break-word;
   }
 
   #counter.animate {
@@ -89,7 +95,7 @@
   // After fade, load MenuMYSG13.html
   setTimeout(() => {
     window.location.href = 'country_divert.html';
-  }, 3000); // 2 seconds wait + 1 second fade
+  }, 3000);
 </script>
 
 </body>
