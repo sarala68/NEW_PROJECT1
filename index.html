@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visitor Counter</title>
+<style>
+  body {
+    font-family: 'Courier New', monospace;
+    background-color: #000;
+    color: #00ffcc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  h1 {
+    font-size: 2em;
+    color: #fff;
+    margin-bottom: 30px;
+  }
+
+  #counter {
+    font-size: 3em;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow:
+      0 0 5px #00ffcc,
+      0 0 10px #00ffcc,
+      0 0 20px #00ffcc,
+      0 0 40px #00ffcc;
+    transition: transform 0.4s ease, text-shadow 0.4s ease;
+  }
+
+  #counter.animate {
+    transform: scale(1.3);
+    text-shadow:
+      0 0 10px #00ffff,
+      0 0 20px #00ffff,
+      0 0 30px #00ffff,
+      0 0 60px #00ffff;
+  }
+
+  /* Slide-up and fade effect */
+  body.swipe-up-fade {
+    transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+    transform: translateY(-100vh);
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>Welcome to Our Website</h1>
+<div id="counter">Visitor Number 0</div>
+
+<script>
+  // Get visit count from localStorage
+  let count = parseInt(localStorage.getItem('visitCount')) || 0;
+  count++;
+  localStorage.setItem('visitCount', count);
+
+  const counter = document.getElementById('counter');
+
+  // Animate number increase
+  let displayed = 0;
+  const duration = 1000;
+  const stepTime = Math.abs(Math.floor(duration / count));
+
+  const timer = setInterval(() => {
+    displayed++;
+    counter.textContent = "Visitor Number " + displayed;
+    if (displayed >= count) clearInterval(timer);
+  }, stepTime);
+
+  // Glow effect
+  setTimeout(() => {
+    counter.classList.add('animate');
+    setTimeout(() => counter.classList.remove('animate'), 800);
+  }, 600);
+
+  // Slide up and fade out after 2 seconds
+  setTimeout(() => {
+    document.body.classList.add('swipe-up-fade');
+  }, 2000);
+
+  // After fade, load MenuMYSG13.html
+  setTimeout(() => {
+    window.location.href = 'country_divert.html';
+  }, 3000); // 2 seconds wait + 1 second fade
+</script>
+
+</body>
+</html>

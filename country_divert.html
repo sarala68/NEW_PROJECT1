@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country Selection</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 100px;
+    background-color: #f8f9fa;
+  }
+
+  button {
+    width: 180px;
+    padding: 15px 0;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background-color: #007BFF;
+    color: white;
+    transition: all 0.2s ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    background-color: #0056b3;
+  }
+
+  button:disabled {
+    background-color: #a0a0a0;
+    cursor: not-allowed;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.5s ease, opacity 0.5s ease;
+  }
+
+  .modal-content {
+    background: black;
+    padding: 20px 25px;
+    border-radius: 10px;
+    text-align: center;
+    width: 250px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    position: relative;
+    transition: opacity 0.5s ease;
+  }
+
+  .digit-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+  }
+
+  .digit-inputs input {
+    width: 45px;
+    height: 45px;
+    font-size: 22px;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid #ccc;
+    box-shadow: 1px 1px 6px rgba(0,0,0,0.2);
+    transition: all 0.15s ease;
+  }
+
+  .digit-inputs input:focus,
+  .digit-inputs input.active {
+    border-color: #007BFF;
+    box-shadow: 0 0 12px rgba(0,123,255,0.7);
+    outline: none;
+  }
+
+  .pop {
+    animation: popIn 0.15s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .popup-flag {
+    width: 120px;
+    height: 75px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #333;
+    box-shadow: 0 0 8px rgba(0,0,0,0.7);
+    display: none;
+    background-color: black;
+  }
+</style>
+</head>
+<body>
+
+<h2>Select Your Country</h2>
+<button onclick="openModal('Malaysian')">MALAYSIAN</button>
+<button onclick="openModal('Singaporean')">SINGAPOREAN</button>
+
+<div class="modal" id="numberModal">
+  <div class="modal-content" id="modalContent">
+    <img id="popupFlag" class="popup-flag" src="" alt="Flag">
+    <div class="digit-inputs">
+      <input type="text" maxlength="1" class="digit" id="d1">
+      <input type="text" maxlength="1" class="digit" id="d2">
+      <input type="text" maxlength="1" class="digit" id="d3">
+      <input type="text" maxlength="1" class="digit" id="d4">
+    </div>
+    <div>
+      <button class="ok-btn" id="okBtn" onclick="submitNumber()" disabled>OK</button>
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedCountry = '';
+
+function openModal(country) {
+  selectedCountry = country;
+  const modal = document.getElementById('numberModal');
+  const modalContent = document.getElementById('modalContent');
+  const popupFlag = document.getElementById('popupFlag');
+  const okBtn = document.getElementById('okBtn');
+
+  popupFlag.src = country === 'Malaysian' ? 'flags/malaysia_black.gif' : 'flags/singapore_black.gif';
+  popupFlag.style.display = 'block';
+
+  modal.style.display = 'flex';
+  modalContent.classList.remove('fade-out');
+  okBtn.disabled = true;
+
+  const digits = document.querySelectorAll('.digit');
+  digits.forEach(d => d.value = '');
+  digits[0].focus();
+  updateActiveDigit(digits[0]);
+
+  digits.forEach((input, i) => {
+    input.oninput = function() {
+      this.value = this.value.replace(/\D/g, '');
+      this.classList.add('pop');
+      setTimeout(() => this.classList.remove('pop'), 150);
+      updateActiveDigit(this);
+      if (this.value.length === 1 && i < digits.length - 1) digits[i + 1].focus();
+      checkOkButton();
+    };
+
+    input.onkeydown = function(e) {
+      if (e.key === 'Backspace' && !this.value && i > 0) digits[i - 1].focus();
+      if (e.key === 'Enter') submitNumber();
+    };
+  });
+
+  function checkOkButton() {
+    okBtn.disabled = !Array.from(digits).every(d => d.value.length === 1);
+  }
+
+  function updateActiveDigit(activeInput) {
+    digits.forEach(d => d.classList.remove('active'));
+    if (activeInput) activeInput.classList.add('active');
+  }
+}
+
+function closeModal() {
+  const modal = document.getElementById('numberModal');
+  modal.style.display = 'none';
+}
+
+function submitNumber() {
+  const digits = document.querySelectorAll('.digit');
+  const number = Array.from(digits).map(d => d.value).join('');
+  const popupFlag = document.getElementById('popupFlag');
+
+  if (/^\d{4}$/.test(number)) {
+    if ((selectedCountry === 'Malaysian' && number === '1901') ||
+        (selectedCountry === 'Singaporean' && number === '1968')) {
+      popupFlag.style.display = 'block';
+
+      // Play approved sound
+      const audio = new Audio('Audio/approved.mp3');
+      audio.play();
+
+      setTimeout(() => {
+        popupFlag.style.display = 'none';
+        closeModal();
+        if (number === '1901') {
+          window.location.href = 'https://sarala68.github.io/MatahariMY-68/index.html';
+        } else if (number === '1968') {
+          window.location.href = 'https://sarala68.github.io/Matahari68-SIN/index.html';
+        }
+      }, 1500);
+    } else {
+      alert(`Invalid ${selectedCountry} number!`);
+    }
+  }
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById('numberModal');
+  if (event.target === modal) closeModal();
+}
+</script>
+
+</body>
+</html>
